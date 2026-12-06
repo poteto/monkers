@@ -136,6 +136,11 @@ impl Compiler {
                         self.compile_expression(left)?;
                         self.emit(Opcode::OpGreaterThan, None);
                     }
+                    Token::LessThanEqual => {
+                        self.compile_expression(right)?;
+                        self.compile_expression(left)?;
+                        self.emit(Opcode::OpGreaterThanEqual, None);
+                    }
                     operator => {
                         self.compile_expression(left)?;
                         self.compile_expression(right)?;
@@ -145,6 +150,7 @@ impl Compiler {
                             Token::Asterisk => self.emit(Opcode::OpMul, None),
                             Token::Slash => self.emit(Opcode::OpDiv, None),
                             Token::GreaterThan => self.emit(Opcode::OpGreaterThan, None),
+                            Token::GreaterThanEqual => self.emit(Opcode::OpGreaterThanEqual, None),
                             Token::Equal => self.emit(Opcode::OpEqual, None),
                             Token::NotEqual => self.emit(Opcode::OpNotEqual, None),
                             operator => {
@@ -504,6 +510,26 @@ mod tests {
                     make(Opcode::OpConstant, Some(&[0])),
                     make(Opcode::OpConstant, Some(&[1])),
                     make(Opcode::OpGreaterThan, None),
+                    make(Opcode::OpPop, None),
+                ],
+            ),
+            CompilerTestCase::new(
+                "1 >= 2",
+                vec![IR::Integer(1), IR::Integer(2)],
+                vec![
+                    make(Opcode::OpConstant, Some(&[0])),
+                    make(Opcode::OpConstant, Some(&[1])),
+                    make(Opcode::OpGreaterThanEqual, None),
+                    make(Opcode::OpPop, None),
+                ],
+            ),
+            CompilerTestCase::new(
+                "1 <= 2",
+                vec![IR::Integer(2), IR::Integer(1)],
+                vec![
+                    make(Opcode::OpConstant, Some(&[0])),
+                    make(Opcode::OpConstant, Some(&[1])),
+                    make(Opcode::OpGreaterThanEqual, None),
                     make(Opcode::OpPop, None),
                 ],
             ),

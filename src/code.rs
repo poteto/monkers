@@ -32,6 +32,7 @@ pub enum Opcode {
     OpNull,
     OpGetGlobal,
     OpSetGlobal,
+    OpGreaterThanEqual,
 }
 
 // TODO: Maybe turn this into a macro?
@@ -59,6 +60,7 @@ impl TryFrom<Byte> for Opcode {
             15 => Ok(Self::OpNull),
             16 => Ok(Self::OpGetGlobal),
             17 => Ok(Self::OpSetGlobal),
+            18 => Ok(Self::OpGreaterThanEqual),
             _ => Err(CodeError::UndefinedOpcode(op)),
         }
     }
@@ -85,6 +87,7 @@ pub enum OpcodeDefinition<'operand> {
     OpNull,
     OpGetGlobal(&'operand [usize]),
     OpSetGlobal(&'operand [usize]),
+    OpGreaterThanEqual,
 }
 
 impl<'operand> OpcodeDefinition<'operand> {
@@ -108,6 +111,7 @@ impl<'operand> OpcodeDefinition<'operand> {
             Opcode::OpNull => Self::OpNull,
             Opcode::OpGetGlobal => Self::OpGetGlobal(&[2]),
             Opcode::OpSetGlobal => Self::OpSetGlobal(&[2]),
+            Opcode::OpGreaterThanEqual => Self::OpGreaterThanEqual,
         }
     }
 
@@ -132,6 +136,7 @@ impl<'operand> OpcodeDefinition<'operand> {
             | Self::OpEqual
             | Self::OpNotEqual
             | Self::OpGreaterThan
+            | Self::OpGreaterThanEqual
             | Self::OpMinus
             | Self::OpBang
             | Self::OpNull => &[],
@@ -153,6 +158,7 @@ impl<'opcode> fmt::Display for OpcodeDefinition<'opcode> {
             Self::OpEqual => write!(f, "OpEqual"),
             Self::OpNotEqual => write!(f, "OpNotEqual"),
             Self::OpGreaterThan => write!(f, "OpGreaterThan"),
+            Self::OpGreaterThanEqual => write!(f, "OpGreaterThanEqual"),
             Self::OpMinus => write!(f, "OpMinus"),
             Self::OpBang => write!(f, "OpBang"),
             Self::OpJumpNotTruthy(_) => write!(f, "OpJumpNotTruthy"),
