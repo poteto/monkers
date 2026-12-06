@@ -92,9 +92,10 @@ impl VM {
             }
             Opcode::OpTrue => self.push(TRUE),
             Opcode::OpFalse => self.push(FALSE),
-            Opcode::OpEqual | Opcode::OpNotEqual | Opcode::OpGreaterThan => {
-                self.execute_comparison(opcode)
-            }
+            Opcode::OpEqual
+            | Opcode::OpNotEqual
+            | Opcode::OpGreaterThan
+            | Opcode::OpGreaterThanEqual => self.execute_comparison(opcode),
             Opcode::OpMinus => self.execute_minus_operator(),
             Opcode::OpBang => self.execute_bang_operator(),
             Opcode::OpJump => {
@@ -166,6 +167,9 @@ impl VM {
                 }
                 Opcode::OpGreaterThan => {
                     self.push(self.get_interned_bool(&(left_value > right_value)))
+                }
+                Opcode::OpGreaterThanEqual => {
+                    self.push(self.get_interned_bool(&(left_value >= right_value)))
                 }
                 opcode => Err(VMError::UnknownOperator(opcode)),
             },
@@ -370,6 +374,12 @@ mod tests {
             VMTestCase::new("1 > 2", IR::Boolean(false)),
             VMTestCase::new("1 < 1", IR::Boolean(false)),
             VMTestCase::new("1 > 1", IR::Boolean(false)),
+            VMTestCase::new("1 >= 1", IR::Boolean(true)),
+            VMTestCase::new("1 >= 2", IR::Boolean(false)),
+            VMTestCase::new("2 >= 1", IR::Boolean(true)),
+            VMTestCase::new("1 <= 1", IR::Boolean(true)),
+            VMTestCase::new("1 <= 2", IR::Boolean(true)),
+            VMTestCase::new("2 <= 1", IR::Boolean(false)),
             VMTestCase::new("1 == 1", IR::Boolean(true)),
             VMTestCase::new("1 != 1", IR::Boolean(false)),
             VMTestCase::new("1 == 2", IR::Boolean(false)),
